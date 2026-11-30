@@ -1,0 +1,44 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from hashwatch.core import diff, snapshot
+from hashwatch.cli import main
+
+
+class T(unittest.TestCase):
+    def test_diff(self):
+        a, r, c = diff({"x": "1", "y": "2", "z": "3"}, {"x": "1", "y": "9", "n": "4"})
+        self.assertEqual((a, r, c), (["n"], ["z"], ["y"]))
+
+    def test_cli_flow(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as b:
+            base = str(Path(b, "base.json"))
+            Path(d, "a.txt").write_text("one")
+            self.assertEqual(main(["init", d, "-b", base]), 0)
+            self.assertEqual(main(["check", d, "-b", base]), 0)
+            Path(d, "a.txt").write_text("two")
+            Path(d, "b.txt").write_text("new")
+            self.assertEqual(main(["check", d, "-b", base]), 1)
+
+    def test_baseline_inside_dir_is_excluded(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "a.txt").write_text("one")
+            base = str(Path(d, ".hashwatch.json"))
+            main(["init", d, "-b", base])
+            self.assertEqual(main(["check", d, "-b", base]), 0)
+
+    def test_missing_baseline(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(main(["check", d, "-b", str(Path(d, "nope.json"))]), 2)
+
+    def test_snapshot_skips_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, ".git").mkdir()
+            Path(d, ".git", "x").write_text("1")
+            Path(d, "k").write_text("1")
+            self.assertEqual(list(snapshot(d)), ["k"])
+
+
+if __name__ == "__main__":
+    unittest.main()
