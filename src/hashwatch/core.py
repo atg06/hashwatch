@@ -45,4 +45,9 @@ def save(data: dict, path) -> None:
 
 
 def load(path) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in data.items()
+    ):
+        raise ValueError("baseline must be a JSON object mapping paths to hashes")
+    return data

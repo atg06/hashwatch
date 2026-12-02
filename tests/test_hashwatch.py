@@ -32,6 +32,14 @@ class T(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(main(["check", d, "-b", str(Path(d, "nope.json"))]), 2)
 
+    def test_malformed_baseline(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as b:
+            Path(d, "a.txt").write_text("one")
+            base = Path(b, "base.json")
+            for bad in ("{not json", "null", "[]", '["a.txt"]', '{"a.txt": 1}'):
+                base.write_text(bad)
+                self.assertEqual(main(["check", d, "-b", str(base)]), 2, bad)
+
     def test_snapshot_skips_git(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, ".git").mkdir()
