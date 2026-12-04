@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 
 from .core import diff, load, save, snapshot
@@ -12,6 +13,12 @@ def main(argv=None) -> int:
         s.add_argument("directory")
         s.add_argument("-b", "--baseline", default=".hashwatch.json")
     args = p.parse_args(argv)
+
+    # A typo'd path would otherwise give an empty baseline (init) or a
+    # misleading report, and init + check on it would always say OK.
+    if not os.path.isdir(args.directory):
+        print(f"error: not a directory: {args.directory}", file=sys.stderr)
+        return 2
 
     if args.cmd == "init":
         data = snapshot(args.directory, exclude=[args.baseline])

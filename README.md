@@ -18,7 +18,7 @@ hashwatch check ./site           # report ADDED / REMOVED / CHANGED
 hashwatch check ./site -b my.json
 ```
 
-Exit code 1 when anything changed, 2 if the baseline cannot be read.
+Exit code 1 when anything changed, 2 if the baseline cannot be read or the directory does not exist.
 
 ## Development
 
