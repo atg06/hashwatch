@@ -21,6 +21,24 @@ class T(unittest.TestCase):
             Path(d, "b.txt").write_text("new")
             self.assertEqual(main(["check", d, "-b", base]), 1)
 
+    def test_check_json(self):
+        import contextlib
+        import io
+        import json
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as b:
+            base = str(Path(b, "base.json"))
+            Path(d, "a.txt").write_text("one")
+            Path(d, "gone.txt").write_text("x")
+            self.assertEqual(main(["init", d, "-b", base]), 0)
+            Path(d, "a.txt").write_text("two")
+            Path(d, "gone.txt").unlink()
+            Path(d, "b.txt").write_text("new")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main(["check", d, "-b", base, "--json"]), 1)
+            self.assertEqual(json.loads(out.getvalue()),
+                             {"added": ["b.txt"], "removed": ["gone.txt"], "changed": ["a.txt"]})
+
     def test_baseline_inside_dir_is_excluded(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, "a.txt").write_text("one")

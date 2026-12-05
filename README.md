@@ -2,7 +2,7 @@
 
 Tiny file integrity monitor: save SHA-256 baselines and detect changes.
 
-Zero dependencies, Python 3.9+.
+Zero dependencies, Python 3.10+.
 
 ## Install
 
@@ -20,9 +20,17 @@ Or from a clone: `git clone https://github.com/atg06/hashwatch && cd hashwatch &
 hashwatch init ./site            # save baseline to .hashwatch.json
 hashwatch check ./site           # report ADDED / REMOVED / CHANGED
 hashwatch check ./site -b my.json
+hashwatch check ./site --json    # {"added": [...], "removed": [...], "changed": [...]}
 ```
 
-Exit code 1 when anything changed, 2 if the baseline cannot be read or the directory does not exist.
+Example output:
+
+```
+ADDED    uploads/shell.php
+CHANGED  index.html
+```
+
+`.git`, `node_modules`, `__pycache__`, `.venv` and symbolic links are skipped. Exit code 1 when anything changed, 2 if the baseline cannot be read or the directory does not exist.
 
 ## Development
 
